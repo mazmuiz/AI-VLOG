@@ -10,8 +10,8 @@ import java.util.concurrent.TimeUnit
 
 object ApiClient {
 
-    private const val BASE_URL = "http://localhost:3001/v1"
-    private const val API_KEY = "freellmapi-56232dbbae821750445abbcb92541fc3b9f93a58a0a3b224"
+    private val BASE_URL: String = BuildConfig.BASE_URL.trimEnd('/')
+    private val API_KEY: String = BuildConfig.API_KEY
     private const val MODEL = "auto"
 
     private val client = OkHttpClient.Builder()
@@ -20,7 +20,13 @@ object ApiClient {
         .writeTimeout(60, TimeUnit.SECONDS)
         .build()
 
-    fun sendChat(messages: List<ChatMessage>, toolResult: String? = null): Pair<String?, List<ToolCall>> {
+    fun sendChat(
+        messages: List<ChatMessage>,
+        toolResult: String? = null
+    ): Pair<String?, List<ToolCall>> {
+        if (API_KEY.isBlank()) {
+            return "API_KEY belum diset. Isi di local.properties atau GitHub Secrets." to emptyList()
+        }
         val root = JSONObject()
         root.put("model", MODEL)
 
@@ -28,7 +34,10 @@ object ApiClient {
         messages.forEach { m ->
             val obj = JSONObject()
             obj.put("role", m.role)
-            obj.put("content", m.content)
+            val content = if (m.filePath != null) {
+                "[File dilampirkan: ${m.fileName} di ${m.filePath}]\n${m.content}"
+            } else m.content
+            obj.put("content", content)
             msgArray.put(obj)
         }
         if (toolResult != null) {
@@ -40,7 +49,6 @@ object ApiClient {
         root.put("messages", msgArray)
         root.put("temperature", 0.7)
 
-        // definisi tools sederhana (function calling)
         val toolsArray = JSONArray()
         toolsArray.put(toolDef("extract_zip", "Ekstrak file ZIP ke folder", "zip_path", "out_dir"))
         toolsArray.put(toolDef("create_zip", "Kompres folder jadi ZIP", "folder_path", "zip_path"))

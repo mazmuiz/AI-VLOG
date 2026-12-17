@@ -16,12 +16,11 @@ object ZipTools {
                 while (entries.hasMoreElements()) {
                     val entry = entries.nextElement()
                     val target = File(out, entry.name)
-                    if (!target.canonicalPath.startsWith(out.canonicalPath)) {
+                    if (!target.canonicalPath.startsWith(out.canonicalPath + File.separator)) {
                         return "Error: path traversal terdeteksi"
                     }
-                    if (entry.isDirectory) {
-                        target.mkdirs()
-                    } else {
+                    if (entry.isDirectory) target.mkdirs()
+                    else {
                         target.parentFile?.mkdirs()
                         zf.getInputStream(entry).use { input ->
                             target.outputStream().use { output ->
@@ -73,5 +72,13 @@ object ZipTools {
         } catch (e: Exception) {
             "Gagal baca ZIP: ${e.message}"
         }
+    }
+
+    // Fungsi khusus: simpan file yang diupload user ke folder kerja
+    fun saveUploadedFile(sourcePath: String, fileName: String): String {
+        val dest = File("/storage/emulated/0/AiZipAgentUploads/$fileName")
+        dest.parentFile?.mkdirs()
+        File(sourcePath).copyTo(dest, overwrite = true)
+        return dest.absolutePath
     }
 }

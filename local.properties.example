@@ -1,0 +1,4 @@
+# Salin jadi local.properties (jangan di-commit), lalu isi:
+API_KEY=isi_api_key_baru_kamu
+# Alamat server yang bisa dijangkau dari HP (bukan localhost)
+BASE_URL=http://192.168.1.100:3001/v1
