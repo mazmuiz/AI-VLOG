@@ -13,8 +13,8 @@ object ApiClient {
     private val BASE_URL: String = BuildConfig.BASE_URL.trimEnd('/')
     private val API_KEY: String = BuildConfig.API_KEY
 
-    // Ganti dari "auto" ke model yang tersedia di OpenRouter (yang :free = gratis)
-    private const val MODEL = "meta-llama/llama-3.1-8b-instruct:free"
+    // Pakai router gratis OpenRouter agar otomatis pilih model free yang tersedia
+    private const val MODEL = "openrouter/free"
 
     private val client = OkHttpClient.Builder()
         .connectTimeout(60, TimeUnit.SECONDS)
@@ -29,6 +29,7 @@ object ApiClient {
         if (API_KEY.isBlank()) {
             return "API_KEY belum diset. Isi di local.properties atau GitHub Secrets." to emptyList()
         }
+
         val root = JSONObject()
         root.put("model", MODEL)
 
@@ -42,12 +43,14 @@ object ApiClient {
             obj.put("content", content)
             msgArray.put(obj)
         }
+
         if (toolResult != null) {
             val obj = JSONObject()
             obj.put("role", "user")
             obj.put("content", "Hasil tool: $toolResult")
             msgArray.put(obj)
         }
+
         root.put("messages", msgArray)
         root.put("temperature", 0.7)
 
@@ -73,6 +76,7 @@ object ApiClient {
                 val json = JSONObject(text)
                 val choice = json.getJSONArray("choices").getJSONObject(0)
                 val message = choice.getJSONObject("message")
+
                 val content = if (message.has("content") && !message.isNull("content"))
                     message.getString("content") else null
 
@@ -101,7 +105,9 @@ object ApiClient {
     private fun toolDef(name: String, desc: String, param1: String, param2: String?): JSONObject {
         val props = JSONObject()
         props.put(param1, JSONObject().put("type", "string").put("description", param1))
-        if (param2 != null) props.put(param2, JSONObject().put("type", "string").put("description", param2))
+        if (param2 != null) {
+            props.put(param2, JSONObject().put("type", "string").put("description", param2))
+        }
 
         val required = JSONArray()
         required.put(param1)
