@@ -12,7 +12,9 @@ object ApiClient {
 
     private val BASE_URL: String = BuildConfig.BASE_URL.trimEnd('/')
     private val API_KEY: String = BuildConfig.API_KEY
-    private const val MODEL = "auto"
+
+    // Ganti dari "auto" ke model yang tersedia di OpenRouter (yang :free = gratis)
+    private const val MODEL = "meta-llama/llama-3.1-8b-instruct:free"
 
     private val client = OkHttpClient.Builder()
         .connectTimeout(60, TimeUnit.SECONDS)
